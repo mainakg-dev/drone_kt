@@ -60,4 +60,8 @@ dependencies {
 
 
     implementation(libs.androidx.lifecycle.viewmodel.compose)
+
+    val nav_version = "2.9.6"
+
+    implementation("androidx.navigation:navigation-compose:$nav_version")
 }

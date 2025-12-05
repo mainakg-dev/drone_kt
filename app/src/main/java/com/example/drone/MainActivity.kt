@@ -1,5 +1,6 @@
 package com.example.drone
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -10,6 +11,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -26,6 +28,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
+
             MaterialTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
@@ -64,22 +67,16 @@ class UdpViewModel : ViewModel() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val socket = DatagramSocket()
-                socket.soTimeout = 5000
 
                 val address = InetAddress.getByName(host)
                 val sendData = message.toByteArray()
                 val sendPacket = DatagramPacket(sendData, sendData.size, address, portNum)
+
                 socket.send(sendPacket)
-
-                val receiveData = ByteArray(1024)
-                val receivePacket = DatagramPacket(receiveData, receiveData.size)
-                socket.receive(receivePacket)
-
-                val responseText = String(receivePacket.data, 0, receivePacket.length)
                 socket.close()
 
                 withContext(Dispatchers.Main) {
-                    response = "Response: $responseText"
+                    response = "Message sent successfully"
                     isLoading = false
                 }
 
@@ -91,6 +88,7 @@ class UdpViewModel : ViewModel() {
                 }
             }
         }
+
     }
 }
 
@@ -98,6 +96,7 @@ class UdpViewModel : ViewModel() {
 @Composable
 fun UdpRequestScreen(viewModel: UdpViewModel = viewModel()) {
     val snackbarHostState = remember { SnackbarHostState() }
+    val context = LocalContext.current
 
     LaunchedEffect(viewModel.errorMessage) {
         viewModel.errorMessage?.let {
@@ -184,6 +183,14 @@ fun UdpRequestScreen(viewModel: UdpViewModel = viewModel()) {
                     modifier = Modifier.padding(16.dp),
                     style = MaterialTheme.typography.bodyMedium
                 )
+            }
+
+            Button(onClick = {
+
+                val intent = Intent(context, JoystickActivity::class.java)
+                context.startActivity(intent)
+            }) {
+                Text("Open Joystick Controller")
             }
         }
     }
